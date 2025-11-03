@@ -1,0 +1,5 @@
+#!/bin/sh 
+
+updates=$({ timeout 20 checkupdates 2>/dev/null || true; } | wc -l)
+icon="" 
+printf "%s %s\\n" "$icon " "$updates"

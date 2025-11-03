@@ -1,0 +1,63 @@
+#!/bin/sh
+
+# Usually intended for the statusbar.
+# Displays today's maximum temp along an icon for the weather condition.
+# Taken from https://github.com/LukeSmithxyz/voidrice and mofied by rinuxu
+
+location=$(cat $HOME/.config/dwm/scripts/location)
+url="${WTTRURL:-wttr.in/$location}"
+weatherreport="${XDG_CACHE_HOME:-$HOME/.cache}/weatherreport"
+
+# Get a weather report from 'wttr.in' and save it locally.
+getforecast() { curl -sf "$url" > "$weatherreport" || exit 1; }
+
+# Forecast should be updated only once a day.
+checkforecast() {
+	[ -s "$weatherreport" ] && [ "$(stat -c %y "$weatherreport" 2>/dev/null |
+		cut -d' ' -f1)" = "$(date '+%Y-%m-%d')" ]
+}
+
+getprecipchance() {
+	echo "$weatherdata" | sed '16q;d' |    # Extract line 16 from file
+		grep -wo "[0-9]*%" |           # Find a sequence of digits followed by '%'
+		sort -rn |                     # Sort in descending order
+		head -1q                       # Extract first line
+}
+
+getdailyhigh() {
+	echo "$weatherdata" | sed '13q;d' |      # Extract line 13 from file
+		grep -o "m\\([-+]\\)*[0-9]\\+" | # Find temperatures in the format "m<signed number>"
+		sed 's/[+m]//g' |                # Remove '+' and 'm'
+		sort -g |                        # Sort in ascending order
+		sed -n '$p'                      # Extract the last line
+}
+
+getcondition() {
+    echo "$weatherdata" | sed -n '3{s/.*  *//;s/^ *//;p}'
+}
+
+geticon() {
+    cond=$(getcondition | tr '[:upper:]' '[:lower:]')
+    case $cond in
+        *sunny*|*clear*)   echo "󰖙 " ;;
+        *rain*|*shower*)   echo "󰖖 " ;;
+        *storm*|*thunder*) echo "󰖓 " ;;
+        *snow*)            echo "󰖘 " ;;
+        *cloud*)           echo "󰖐 " ;;
+        *fog*|*mist*)      echo "󰖑 " ;;
+        *)                 echo "?" ;;
+    esac
+}
+
+readfile() { weatherdata="$(cat "$weatherreport")" ;}
+
+showweather() {
+	readfile
+    icon=$(geticon)
+    maxtemp=$(getdailyhigh)
+    printf '%s %s°C\n' "$icon" "$maxtemp"
+}
+
+checkforecast || getforecast
+
+showweather

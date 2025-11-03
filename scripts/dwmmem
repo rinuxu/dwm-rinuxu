@@ -1,0 +1,6 @@
+
+#!/bin/sh
+
+icon=" "
+mem=$(free -h | awk '/^Mem/ { print $3 }' | sed s/i//g)
+printf "%s %s\\n" "$icon" "$mem"

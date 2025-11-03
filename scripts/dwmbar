@@ -1,0 +1,24 @@
+#!/bin/sh
+# Taken from https://gitlab.com/OldTechBloke
+
+SCRIPT_PATH=$HOME/.config/dwm/scripts
+
+while true; do
+
+  CPU=$($SCRIPT_PATH/dwmcpu)
+  MEM=$($SCRIPT_PATH/dwmmem)
+  UPDATES=$($SCRIPT_PATH/dwmupdates)
+  TIME=$($SCRIPT_PATH/dwmdate)
+  FORECAST=$($SCRIPT_PATH/dwmforecast)
+
+  # xsetroot -name "[ $CPU ] [ $UPDATES ] [ $FORECAST ] [ $TIME ] "
+  # xsetroot -name "[ $CPU ] [ $UPDATES ] [ $TIME ] "
+  # xsetroot -name " $CPU   $NET    $UPDATES   $FORECAST   $TIME "
+  # xsetroot -name " $CPU   $NET    $UPDATES   $TIME "
+  xsetroot -name " $UPDATES  $CPU  $MEM  $FORECAST  $TIME "
+  # xsetroot -name " $UPDATES | $CPU $MEM | $FORECAST | $TIME "
+
+  sleep 3s
+	
+done & 
+
