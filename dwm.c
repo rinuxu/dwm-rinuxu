@@ -543,6 +543,7 @@ buttonpress(XEvent *e)
 	}
 	if (ev->window == selmon->barwin) {
 		i = x = 0;
+        #ifdef HIDE_VACANT_TAGS 
 		unsigned int occ = 0;
 		for(c = m->clients; c; c=c->next)
 			occ |= c->tags == TAGMASK ? 0 : c->tags;
@@ -550,6 +551,9 @@ buttonpress(XEvent *e)
 			/* Do not reserve space for vacant tags */
 			if (!(occ & 1 << i || m->tagset[m->seltags] & 1 << i))
 				continue;
+        #else
+        do {
+        #endif /* ifdef HIDE_VACANT_TAGS */
 			x += TEXTW(tags[i]);
 		} while (ev->x >= x && ++i < LENGTH(tags));
 		if (i < LENGTH(tags)) {
@@ -904,18 +908,30 @@ drawbar(Monitor *m)
 	}
 
 	for (c = m->clients; c; c = c->next) {
+        #ifdef HIDE_VACANT_TAGS
 		occ |= c->tags == TAGMASK ? 0 : c->tags;
+        #else
+		occ |= c->tags;
+        #endif /* ifdef HIDE_VACANT_TAGS */
 		if (c->isurgent)
 			urg |= c->tags;
 	}
 	x = 0;
 	for (i = 0; i < LENGTH(tags); i++) {
+        #ifdef HIDE_VACANT_TAGS
 		/* Do not draw vacant tags */
 		if(!(occ & 1 << i || m->tagset[m->seltags] & 1 << i))
 			continue;
+        #endif /* ifdef HIDE_VACANT_TAGS */
 		w = TEXTW(tags[i]);
 		drw_setscheme(drw, scheme[m->tagset[m->seltags] & 1 << i ? SchemeTagsSel : SchemeTagsNorm]);
 		drw_text(drw, x, 0, w, bh, lrpad / 2, tags[i], urg & 1 << i);
+        #ifndef HIDE_VACANT_TAGS
+		if (occ & 1 << i)
+			drw_rect(drw, x + boxs, boxs, boxw, boxw,
+				m == selmon && selmon->sel && selmon->sel->tags & 1 << i,
+				urg & 1 << i);
+        #endif /* ifndef HIDE_VACANT_TAGS */
 		x += w;
 	}
 	w = TEXTW(m->ltsymbol);

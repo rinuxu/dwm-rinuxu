@@ -2,6 +2,8 @@
 
 /* See LICENSE file for copyright and license details. */
 
+// #define HIDE_VACANT_TAGS
+
 /* appearance */
 static const unsigned int borderpx  = 4;        /* border pixel of windows */
 static const unsigned int gappx     = 0;        /* gaps between windows */
@@ -15,9 +17,11 @@ static const int showsystray             = 1;   /* 0 means no systray */
 #define ICONSIZE 16   /* icon size */
 #define ICONSPACING 5 /* space between icon and title */
 static const char *fonts[] = {
-    "JetBrainsMono Nerd Font:size=15:style=Bold:antialias=true:autohint:true",
+    "JetBrainsMono Nerd Font:size=13:style=Bold:antialias=true:autohint:true",
+    "mononoki Nerd Font:size=14:style=Bold:antialias=true:autohint:true",
+    "Hack Nerd Font:size=15:style=Normal:antialias=true:autohint:true",
+    "Fira Code Nerd Font:size=13:style=Normal:antialias=true:autohint:true",
     "Iosevka Nerd Font:size=14:style=Bold:antialias=true:autohint:true",
-    "mononoki Nerd Font:size=17:style=Bold:antialias=true:autohint:true",
     "UbuntuMono Nerd Font:size=18:style=Bold:antialias=true:autohint:true",
     "monospace:size=17:style=Bold",
     "Ubuntu Nerd Font:size=9:antialias=true:autohint:true"};
@@ -57,7 +61,11 @@ static const unsigned int alphas[][3]      = {
 };
 
 /* tagging */
+#ifdef HIDE_VACANT_TAGS
 static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+#else
+static const char *tags[] = {"www", "term", "dev", "media", "etc"};
+#endif // HIDE_VACANT_TAGS
 
 static const Rule rules[] = {
 	/* xprop(1):
@@ -102,8 +110,8 @@ static const Layout layouts[] = {
 	{ MODKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
 
 #define STACKKEYS(MOD,ACTION) \
-	{ MOD|ShiftMask, XK_j,     ACTION##stack, {.i = INC(+1) } }, \
-	{ MOD|ShiftMask, XK_k,     ACTION##stack, {.i = INC(-1) } }, \
+	{ MOD, XK_j,     ACTION##stack, {.i = INC(+1) } }, \
+	{ MOD, XK_k,     ACTION##stack, {.i = INC(-1) } }, \
 	// { MOD, XK_grave, ACTION##stack, {.i = PREVSEL } }, \
 	// { MOD, XK_q,     ACTION##stack, {.i = 0 } }, \
 	// { MOD, XK_a,     ACTION##stack, {.i = 1 } }, \
@@ -132,9 +140,6 @@ static const Key keys[] = {
     // Toggle the bar
     {MODKEY | ShiftMask,            XK_b,     togglebar,      {0}},
 
-    // Switch between windows
-    {MODKEY,                        XK_j,     focusstack,     {.i = +1}},
-    {MODKEY,                        XK_k,     focusstack,     {.i = -1}},
 
     // Move windows in the current stack
 	STACKKEYS(MODKEY,                          focus)
@@ -205,9 +210,9 @@ static const Key keys[] = {
     {MODKEY,                        XK_c,     spawn,          SHCMD("qalculate-gtk")},
 
     // Screenshot
-    {MODKEY,                        XK_s,     spawn,          SHCMD("maim ~/Pictures/screenshots/$(date +'%Y-%m-%d-%H%M%S_maim.png')")},
-    {MODKEY | ShiftMask,            XK_s,     spawn,          SHCMD("maim -s ~/Pictures/screenshots/$(date +'%Y-%m-%d-%H%M%S_maim.png')")},
-    {MODKEY | ControlMask,          XK_s,     spawn,          SHCMD("maim -s | xclip -selection clipboard -t image/png")},
+    {MODKEY,                        XK_s,     spawn,          SHCMD("screenshot.sh")},
+    {MODKEY | ShiftMask,            XK_s,     spawn,          SHCMD("screenshot select")},
+    {MODKEY | ControlMask,          XK_s,     spawn,          SHCMD("screenshot clip")},
 
     // Useful commands
     {MODKEY | ControlMask,          XK_u,     spawn,          {.v = (const char*[]){ TERMINAL, "-e", EDITOR, "$HOME/Documents/notes/useful-commands.md" } } },
