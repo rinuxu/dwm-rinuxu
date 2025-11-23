@@ -1,15 +1,16 @@
 #include <X11/X.h>
+#include <X11/XF86keysym.h>
 
 /* See LICENSE file for copyright and license details. */
 
-// #define HIDE_VACANT_TAGS
+#define HIDE_VACANT_TAGS
 
 /* appearance */
 static const unsigned int borderpx  = 4;        /* border pixel of windows */
-static const unsigned int gappx     = 0;        /* gaps between windows */
+static const unsigned int gappx     = 10;        /* gaps between windows */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
-static const int topbar             = 1;        /* 0 means bottom bar */
+static const int topbar             = 0;        /* 0 means bottom bar */
 static const unsigned int systraypinning = 0;   /* 0: sloppy systray follows selected monitor, >0: pin systray to monitor X */
 static const unsigned int systrayspacing = 2;   /* systray spacing */
 static const int systraypinningfailfirst = 1;   /* 1: if pinning fails, display systray on the first monitor, False: display systray on the last monitor*/
@@ -17,7 +18,8 @@ static const int showsystray             = 1;   /* 0 means no systray */
 #define ICONSIZE 16   /* icon size */
 #define ICONSPACING 5 /* space between icon and title */
 static const char *fonts[] = {
-    "JetBrainsMono Nerd Font:size=13:style=Bold:antialias=true:autohint:true",
+    "JetBrainsMono Nerd Font:size=15:style=Bold:antialias=true:autohint:true",
+    "LessPerfectDOSVGA Nerd Font:style:bold:size=19:antialias=true",
     "mononoki Nerd Font:size=14:style=Bold:antialias=true:autohint:true",
     "Hack Nerd Font:size=15:style=Normal:antialias=true:autohint:true",
     "Fira Code Nerd Font:size=13:style=Normal:antialias=true:autohint:true",
@@ -35,7 +37,8 @@ static char selfgcolor[]            = "#eeeeee";
 static char selbordercolor[]        = "#005577";
 static char selbgcolor[]            = "#005577";
 
-static const unsigned int baralpha = 0xd0;
+// static const unsigned int baralpha = 0xd0;
+static const unsigned int baralpha = OPAQUE;
 static const unsigned int borderalpha = OPAQUE;
 
 static const char *colors[][3] = {
@@ -85,6 +88,7 @@ static const Rule rules[] = {
     { "LibreWolf",          NULL,       "About LibreWolf",          0,            1,            -1 },
     { "vlc",                NULL,       "Current Media Information",0,            1,            -1 },
     { "Localsend",          NULL,       NULL,                       0,            1,            -1 },
+    {"Blueman-manager",     NULL,       NULL,                       0,            1,            -1 },  
 };
 
 /* layout(s) */
@@ -109,15 +113,6 @@ static const Layout layouts[] = {
 	{ MODKEY|ShiftMask,             KEY,      tag,            {.ui = 1 << TAG} }, \
 	{ MODKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
 
-#define STACKKEYS(MOD,ACTION) \
-	{ MOD, XK_j,     ACTION##stack, {.i = INC(+1) } }, \
-	{ MOD, XK_k,     ACTION##stack, {.i = INC(-1) } }, \
-	// { MOD, XK_grave, ACTION##stack, {.i = PREVSEL } }, \
-	// { MOD, XK_q,     ACTION##stack, {.i = 0 } }, \
-	// { MOD, XK_a,     ACTION##stack, {.i = 1 } }, \
-	// { MOD, XK_z,     ACTION##stack, {.i = 2 } }, \
-	// { MOD, XK_x,     ACTION##stack, {.i = -1 } },
-
 /* helper for spawning shell commands in the pre dwm-5.0 fashion */
 #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 
@@ -131,9 +126,23 @@ static char dmenumon[2] = "0"; /* component of dmenucmd, manipulated in spawn() 
 static const char *dmenucmd[] = { "dmenu_run", "-fn", dmenufont, "-nb", normbgcolor, "-nf", normfgcolor, "-sb", selbordercolor, "-sf", selfgcolor, NULL };
 static const char *termcmd[]  = { TERMINAL, NULL };
 
+static const char *upvol[]   = { "/home/rafa/.local/bin/changevolume.sh", "up", NULL };
+static const char *downvol[]   = { "/home/rafa/.local/bin/changevolume.sh", "down", NULL };
+static const char *mutevol[]   = { "/home/rafa/.local/bin/changevolume.sh", "mute", NULL };
+static const char *light_up[] = {"/home/rafa/.local/bin/backlight.sh", "up", NULL};
+static const char *light_down[] = {"/home/rafa/.local/bin/backlight.sh", "down", NULL};
+
 static const Key keys[] = {
 
 	/* modifier                     key        function        argument */
+
+    // ---------------Brightness and audio---
+
+    {0,             XF86XK_AudioLowerVolume,    spawn, {.v = downvol}},
+	{0,             XF86XK_AudioMute, spawn,    {.v = mutevol }},
+	{0,             XF86XK_AudioRaiseVolume,    spawn, {.v = upvol}},
+	{0,				XF86XK_MonBrightnessUp,     spawn,	{.v = light_up}},
+	{0,				XF86XK_MonBrightnessDown,   spawn,	{.v = light_down}},
 
     // ---------------Windows---------------
 
@@ -141,9 +150,13 @@ static const Key keys[] = {
     {MODKEY | ShiftMask,            XK_b,     togglebar,      {0}},
 
 
-    // Move windows in the current stack
-	STACKKEYS(MODKEY,                          focus)
-	STACKKEYS(MODKEY|ShiftMask,                push)
+    // Move between windows in the current stack
+    { MODKEY,                       XK_j,      focusstack,     {.i = +1 } },
+	{ MODKEY,                       XK_k,      focusstack,     {.i = -1 } },
+
+    // Rotate windows through the stack
+	{ MODKEY|ShiftMask,             XK_j,      rotatestack,    {.i = +1 } },
+	{ MODKEY|ShiftMask,             XK_k,      rotatestack,    {.i = -1 } },
 
     // Change windows sizes
     {MODKEY,                        XK_i,     incnmaster,     {.i = +1}},
@@ -206,13 +219,16 @@ static const Key keys[] = {
     // Launch rofi powermenu
     {MODKEY,                        XK_p,     spawn,          SHCMD("powermenu")},
 
+    // Launch rofi projects
+    {MODKEY | ShiftMask,            XK_p,     spawn,          SHCMD("rofi-projects.sh")},
+
     // Launch calculator
     {MODKEY,                        XK_c,     spawn,          SHCMD("qalculate-gtk")},
 
     // Screenshot
     {MODKEY,                        XK_s,     spawn,          SHCMD("screenshot.sh")},
-    {MODKEY | ShiftMask,            XK_s,     spawn,          SHCMD("screenshot select")},
-    {MODKEY | ControlMask,          XK_s,     spawn,          SHCMD("screenshot clip")},
+    {MODKEY | ShiftMask,            XK_s,     spawn,          SHCMD("screenshot.sh select")},
+    {MODKEY | ControlMask,          XK_s,     spawn,          SHCMD("screenshot.sh clip")},
 
     // Useful commands
     {MODKEY | ControlMask,          XK_u,     spawn,          {.v = (const char*[]){ TERMINAL, "-e", EDITOR, "$HOME/Documents/notes/useful-commands.md" } } },
