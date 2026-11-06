@@ -7,10 +7,11 @@
 
 /* appearance */
 static const unsigned int borderpx  = 4;        /* border pixel of windows */
-static const unsigned int gappx     = 10;        /* gaps between windows */
+// static const unsigned int gappx     = 10;        /* gaps between windows */
+static const unsigned int gappx     = 0;        /* gaps between windows */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int showbar            = 1;        /* 0 means no bar */
-static const int topbar             = 0;        /* 0 means bottom bar */
+static const int topbar             = 1;        /* 0 means bottom bar */
 static const unsigned int systraypinning = 0;   /* 0: sloppy systray follows selected monitor, >0: pin systray to monitor X */
 static const unsigned int systrayspacing = 2;   /* systray spacing */
 static const int systraypinningfailfirst = 1;   /* 1: if pinning fails, display systray on the first monitor, False: display systray on the last monitor*/
@@ -18,13 +19,15 @@ static const int showsystray             = 1;   /* 0 means no systray */
 #define ICONSIZE 16   /* icon size */
 #define ICONSPACING 5 /* space between icon and title */
 static const char *fonts[] = {
-    "JetBrainsMono Nerd Font:size=15:style=Bold:antialias=true:autohint:true",
-    "LessPerfectDOSVGA Nerd Font:style:bold:size=19:antialias=true",
+    "Terminus (TTF):size=15:style=Bold:antialias=true:autohint:true",
+    "GohuFont 11 Nerd Font:size=15:style=Bold:antialias=true:autohint:true",
     "mononoki Nerd Font:size=14:style=Bold:antialias=true:autohint:true",
+    "JetBrainsMono Nerd Font:size=15:style=Bold:antialias=true:autohint:true",
+    "UbuntuMono Nerd Font:size=14:style=Bold:antialias=false:autohint:true",
+    "LessPerfectDOSVGA Nerd Font:style:bold:size=19:antialias=true",
     "Hack Nerd Font:size=15:style=Normal:antialias=true:autohint:true",
     "Fira Code Nerd Font:size=13:style=Normal:antialias=true:autohint:true",
     "Iosevka Nerd Font:size=14:style=Bold:antialias=true:autohint:true",
-    "UbuntuMono Nerd Font:size=18:style=Bold:antialias=true:autohint:true",
     "monospace:size=17:style=Bold",
     "Ubuntu Nerd Font:size=9:antialias=true:autohint:true"};
 static const char dmenufont[]       = "monospace:size=10";
@@ -37,8 +40,8 @@ static char selfgcolor[]            = "#eeeeee";
 static char selbordercolor[]        = "#005577";
 static char selbgcolor[]            = "#005577";
 
-// static const unsigned int baralpha = 0xd0;
-static const unsigned int baralpha = OPAQUE;
+static const unsigned int baralpha = 0xa0;
+// static const unsigned int baralpha = OPAQUE;
 static const unsigned int borderalpha = OPAQUE;
 
 static const char *colors[][3] = {

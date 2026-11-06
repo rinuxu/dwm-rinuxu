@@ -11,11 +11,15 @@ while true; do
   TIME=$($SCRIPT_PATH/dwmdate)
   FORECAST=$($SCRIPT_PATH/dwmforecast)
 
+  RECORDING=""
+  [ -f /tmp/recpid ] && RECORDING="󰑊 REC "
+
+
   # xsetroot -name "[ $CPU ] [ $UPDATES ] [ $FORECAST ] [ $TIME ] "
   # xsetroot -name "[ $CPU ] [ $UPDATES ] [ $TIME ] "
   # xsetroot -name " $CPU   $NET    $UPDATES   $FORECAST   $TIME "
   # xsetroot -name " $CPU   $NET    $UPDATES   $TIME "
-  xsetroot -name " $UPDATES  $CPU  $MEM  $FORECAST  $TIME "
+  xsetroot -name "$RECORDING $UPDATES  $CPU  $MEM  $FORECAST  $TIME "
   # xsetroot -name " $UPDATES | $CPU $MEM | $FORECAST | $TIME "
 
   sleep 3s
